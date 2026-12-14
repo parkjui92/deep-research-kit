@@ -18,6 +18,8 @@ AI가 뽑은 값마다 원문 PDF의 위치를 붙이고, 그 값을 쓸지는 �
 
 결과 ZIP의 `review-evidence.json`에는 PDF 위치가 일치하고 연구자가 채택한 값만 담깁니다. 수정 후 채택한 값은 수정본을 씁니다. PDF 쪽·발췌문과 파일 해시가 들어가므로 외부 공유 전에 내용을 확인하세요. [fact-verify](https://github.com/parkjui92/fact-verify/blob/main/references/context.md) 1.6.0 이상에서 `import-review`로 불러오면 미판정 상태에서 검증을 시작합니다.
 
+[실제 연구논문에서 비교표의 한 행을 검증 원장과 요약까지 추적한 사례](https://github.com/parkjui92/policy-research-kit/blob/main/docs/public-trace.md)
+
 ## 처음 쓰는 분께
 
 첫 화면의 **「소개 영상 보기」**에서 [90초 핵심 영상](docs/videos/2026-11-07/deep-research-kit-quickstart-ko.mp4)과 [전체 사용법 영상 · 4분 57초](docs/videos/2026-11-07/deep-research-kit-intro-ko.mp4)을 고를 수 있습니다. 한국어 자막이 들어 있으며 자동 재생하지 않습니다. 실제 조작 전후 화면을 편집한 영상이고, AI 비교표는 사전 준비한 예제 응답을 사용했습니다.
