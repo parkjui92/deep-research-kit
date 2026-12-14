@@ -209,12 +209,34 @@ def report(project, run_id, local_pdf_links=False):
     return "\n".join(lines)
 
 
+def review_rows(data):
+    """Approved, located comparison rows only. No local filenames or reviewer names."""
+    sources = {s["id"]: s for s in data["current_sources"]}
+    fields = {f["id"]: f["name"] for f in data["run"]["config"]["fields"]}
+    rows = []
+    for item in data["evidence"]:
+        decision = item["review"]["status"]
+        if item["match_status"] != "matched" or decision not in {"accept", "edit"}:
+            continue
+        source = sources[item["source_id"]]
+        locs = [{"page": loc.get("page"), "quote": loc.get("quote")} for loc in item["locators"]]
+        if not locs or not all(loc["page"] and loc["quote"] for loc in locs):
+            raise ValueError("채택 근거의 위치를 확인하세요. " + item["id"])
+        rows.append({"id": item["id"], "source_id": source["id"], "title": source["title"],
+                     "sha256": source["sha256"], "doi": source.get("doi"),
+                     "field": fields[item["field_id"]], "value": display_value(item),
+                     "review": decision, "match": "matched", "locators": locs,
+                     "integrity": (source.get("integrity") or {}).get("status", "unknown")})
+    return {"schema": "drk-review/1", "rows": rows}
+
+
 def export_zip(project, run_id, include_pdfs=False):
     data = bundle_data(project, run_id)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("research.md", report(project, run_id, local_pdf_links=include_pdfs))
         archive.writestr("research.json", json.dumps(data, ensure_ascii=False, indent=2))
+        archive.writestr("review-evidence.json", json.dumps(review_rows(data), ensure_ascii=False, indent=2))
         csv_buffer = io.StringIO()
         writer = csv.writer(csv_buffer)
         writer.writerow(["근거 ID", "문헌 ID", "문헌", "항목", "검토 후 값", "위치 대조", "검토 상태", "검토자", "검토 이유", "PDF 쪽",

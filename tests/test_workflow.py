@@ -171,6 +171,14 @@ def test_portable_export_preserves_evidence_and_locators(project):
     data = export_zip(project, run, include_pdfs=True)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         exported = json.loads(archive.read("research.json"))
+        bridge = json.loads(archive.read("review-evidence.json"))
+        assert bridge["schema"] == "drk-review/1"
+        assert len(bridge["rows"]) == 1
+        entry = bridge["rows"][0]
+        assert entry["id"] == row["id"]
+        assert entry["sha256"] == project.catalog()[0]["sha256"]
+        assert entry["locators"][0]["quote"] == row["locators"][0]["quote"]
+        assert "reviewer" not in entry
         assert exported["evidence"][0]["id"] == row["id"]
         assert exported["evidence"][0]["locators"][0]["boxes"]
         assert exported["evidence"][0]["review"]["reviewer"] == "Tester"
